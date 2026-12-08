@@ -282,9 +282,26 @@ int main(int argc, char **argv)
             if (slash == std::string::npos) { res.status = 404; res.body = "{\"error\":\"expected /api/jobs/<id>/<action>\"}"; return res; }
             const std::string id = rest.substr(0, slash);
             const std::string action = rest.substr(slash + 1);
+            if (req.method != "POST") { res.status = 405; res.body = "{\\"error\\":\\"POST required\\"}"; return res; }
             std::string error;
             bool ok = false;
-            if (action == "validate") ok = planes.jobs().validate(id, error);
+            if (action == "exposures") {
+                std::string exposureId;
+                const auto key = req.body.find("\\"exposureId\\"");
+                if (key == std::string::npos) { res.status = 400; res.body = "{\\"error\\":\\"missing exposureId\\"}"; return res; }
+                const auto colon = req.body.find(':', key);
+                const auto firstQuote = colon == std::string::npos ? std::string::npos : req.body.find('"', colon);
+                const auto lastQuote = firstQuote == std::string::npos ? std::string::npos : req.body.find('"', firstQuote + 1);
+                if (lastQuote == std::string::npos) { res.status = 400; res.body = "{\\"error\\":\\"invalid exposureId\\"}"; return res; }
+                exposureId = req.body.substr(firstQuote + 1, lastQuote - firstQuote - 1);
+                double x = 0, y = 0, energy = 0, focus = 0;
+                if (!readNumber(req.body, "xMm", x) || !readNumber(req.body, "yMm", y) ||
+                    !readNumber(req.body, "energy", energy) || !readNumber(req.body, "focus", focus)) {
+                    res.status = 400; res.body = "{\\"error\\":\\"expected numeric xMm, yMm, energy, focus\\"}"; return res;
+                }
+                ok = planes.jobs().addExposure(id, {exposureId, x, y, energy, focus}, error);
+            }
+            else if (action == "validate") ok = planes.jobs().validate(id, error);
             else if (action == "start") ok = planes.jobs().start(id, error);
             else if (action == "complete") ok = planes.jobs().complete(id, error);
             else if (action == "cancel") ok = planes.jobs().cancel(id, error);
