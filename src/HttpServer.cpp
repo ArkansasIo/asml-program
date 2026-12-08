@@ -1,15 +1,29 @@
 // Winsock2 implementation of the LCS REST API HTTP server.
 #include "lcs/HttpServer.hpp"
 
+#ifdef _WIN32
 #include <winsock2.h>
 #include <ws2tcpip.h>
+#pragma comment(lib, "ws2_32.lib")
+#else
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <unistd.h>
+using SOCKET = int;
+constexpr int INVALID_SOCKET = -1;
+constexpr int SOCKET_ERROR = -1;
+constexpr int SD_SEND = SHUT_WR;
+#define closesocket close
+#endif
 
 #include <cctype>
+#include <cstdio>
+#include <cstdlib>
+#include <exception>
 #include <iostream>
 #include <sstream>
 #include <thread>
-
-#pragma comment(lib, "ws2_32.lib")
 
 namespace lcs::api
 {
@@ -28,6 +42,10 @@ namespace lcs::api
                 return "Not Found";
             case 405:
                 return "Method Not Allowed";
+            case 422:
+                return "Unprocessable Entity";
+            case 413:
+                return "Payload Too Large";
             case 500:
                 return "Internal Server Error";
             default:
@@ -84,23 +102,32 @@ namespace lcs::api
 
     void HttpServer::serve()
     {
+#ifdef _WIN32
         WSADATA wsa{};
         if (WSAStartup(MAKEWORD(2, 2), &wsa) != 0)
         {
             std::cerr << "WSAStartup failed\n";
             return;
         }
+#endif
 
         SOCKET listener = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
         if (listener == INVALID_SOCKET)
         {
             std::cerr << "socket() failed\n";
+#ifdef _WIN32
             WSACleanup();
+#endif
             return;
         }
 
+#ifdef _WIN32
         BOOL reuse = TRUE;
         setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char *>(&reuse), sizeof(reuse));
+#else
+        int reuse = 1;
+        setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse));
+#endif
 
         sockaddr_in addr{};
         addr.sin_family = AF_INET;
