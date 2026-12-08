@@ -361,16 +361,9 @@ bool AlarmControlPlane::clear(const std::string &code)
             error = "unknown job: " + id;
             return false;
         }
-        if (job->state() == lcs::job::State::Completed)
-        {
-            error = "job already completed";
+        if (!job->cancel(error))
             return false;
-        }
         audit_.record("jobs", "cancel", id);
-        jobs_.erase(std::remove_if(jobs_.begin(), jobs_.end(),
-                                   [&](const lcs::job::Model &j)
-                                   { return j.id() == id; }),
-                    jobs_.end());
         return true;
     }
 
