@@ -117,13 +117,25 @@
   });
 
   async function job(action) {
-    const id = $("jId").value;
+    const id = $("jId").value.trim();
     try {
-      if (action === "create") await post("/api/jobs/create", { id });
-      else await post(`/api/jobs/${id}/${action}`, {});
+      if (action === "create") {
+        await post("/api/jobs/create", { id });
+      } else if (action === "exposures") {
+        await post(`/api/jobs/${encodeURIComponent(id)}/exposures`, {
+          exposureId: $("jExposureId").value.trim(),
+          xMm: +$("jX").value,
+          yMm: +$("jY").value,
+          energy: +$("jEnergy").value,
+          focus: +$("jFocus").value,
+        });
+      } else {
+        await post(`/api/jobs/${encodeURIComponent(id)}/${action}`, {});
+      }
       append(`job ${id} ${action} ok`);
     } catch (e) { append(`job ${id} ${action} failed: ${e.message}`); }
   }
+  $("jAddExposure").addEventListener("click", () => job("exposures"));
   ["create", "validate", "queue", "start", "complete", "cancel"].forEach((a) =>
     $(`j${a[0].toUpperCase()}${a.slice(1)}`).addEventListener("click", () => job(a))
   );
