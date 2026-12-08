@@ -139,7 +139,9 @@ namespace lcs::api
         {
             std::cerr << "bind/listen failed on port " << port_ << "\n";
             closesocket(listener);
+#ifdef _WIN32
             WSACleanup();
+#endif
             return;
         }
 
