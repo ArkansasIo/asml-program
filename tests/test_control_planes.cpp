@@ -95,6 +95,20 @@ static void testJobLifecycle()
     assert(cp.jobs().queue("JOB-1", error));
     assert(cp.jobs().start("JOB-1", error));
     assert(cp.jobs().complete("JOB-1", error));
+    assert(cp.jobs().find("JOB-1")->state() == lcs::job::State::Completed);
+
+    // Queued is a real state transition; cancelled jobs remain inspectable.
+    assert(cp.jobs().create("JOB-2", error));
+    assert(cp.jobs().addExposure("JOB-2", {"E1", 0.0, 0.0, 1.0, 0.0}, error));
+    assert(!cp.jobs().addExposure("JOB-2", {"E1", 1.0, 1.0, 1.0, 0.0}, error)); // duplicate id
+    assert(cp.jobs().validate("JOB-2", error));
+    assert(!cp.jobs().start("JOB-2", error)); // queue is mandatory
+    assert(cp.jobs().queue("JOB-2", error));
+    assert(cp.jobs().find("JOB-2")->state() == lcs::job::State::Queued);
+    assert(cp.jobs().cancel("JOB-2", error));
+    assert(cp.jobs().find("JOB-2")->state() == lcs::job::State::Cancelled);
+    assert(!cp.jobs().start("JOB-2", error));
+
     // Invalid flows must be refused.
     assert(!cp.jobs().start("NOPE", error));
     assert(!cp.jobs().complete("NOPE", error));
