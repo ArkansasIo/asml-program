@@ -124,7 +124,7 @@
       append(`job ${id} ${action} ok`);
     } catch (e) { append(`job ${id} ${action} failed: ${e.message}`); }
   }
-  ["create", "validate", "start", "complete"].forEach((a) =>
+  ["create", "validate", "queue", "start", "complete", "cancel"].forEach((a) =>
     $(`j${a[0].toUpperCase()}${a.slice(1)}`).addEventListener("click", () => job(a))
   );
 
