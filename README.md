@@ -54,7 +54,7 @@ Then open `http://127.0.0.1:8080` for the browser UI. Key endpoints:
 | GET/POST | `/api/optics`, `/api/optics/set` | optics readback / parameters |
 | GET/POST | `/api/alarms`, `/api/alarms/raise`, `/api/alarms/clear` | alarm plane |
 | POST/GET | `/api/telemetry/push`, `/api/telemetry/drain` | telemetry plane |
-| POST | `/api/jobs/create`, `/api/jobs/<id>/<action>` | job plane |
+| POST | `/api/jobs/create`, `/api/jobs/<id>/exposures`, `/api/jobs/<id>/<action>` | job plane (create, add exposure, validate, queue, start, complete, cancel) |
 | POST/GET | `/api/config/set`, `/api/config/get` | config plane |
 | GET | `/api/audit` | command audit trail |
 | GET | `/api/math/mag?x=&y=&z=` | vector magnitude |
