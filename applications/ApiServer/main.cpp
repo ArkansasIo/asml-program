@@ -292,7 +292,10 @@ int main(int argc, char **argv)
             if (!ok) { res.status = 422; res.body = "{\"error\":\"" + error + "\"}"; return res; }
             const auto* job = planes.jobs().find(id);
             const char* state = job ? (job->state() == lcs::job::State::Running ? "Running"
+                                    : job->state() == lcs::job::State::Queued ? "Queued"
                                     : job->state() == lcs::job::State::Completed ? "Completed"
+                                    : job->state() == lcs::job::State::Cancelled ? "Cancelled"
+                                    : job->state() == lcs::job::State::Failed ? "Failed"
                                     : job->state() == lcs::job::State::Draft ? "Draft" : "Validated") : "?";
             res.body = std::string("{\"id\":\"") + id + "\",\"state\":\"" + state + "\"}";
             return res;
