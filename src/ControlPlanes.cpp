@@ -278,7 +278,7 @@ bool AlarmControlPlane::clear(const std::string &code)
             error = "unknown job: " + id;
             return false;
         }
-        if (job->state() != lcs::job::State::Draft && job->state() != lcs::job::State::Validated)
+        if (job->state() != lcs::job::State::Draft)
         {
             error = "job not editable in current state";
             return false;
@@ -319,8 +319,8 @@ bool AlarmControlPlane::clear(const std::string &code)
             error = "job must be validated before queueing";
             return false;
         }
-        // Note: JobModel transitions to Queued via start()/complete(); queue state is
-        // tracked implicitly. We treat queue() as validation-gated acceptance.
+        if (!job->queue(error))
+            return false;
         audit_.record("jobs", "queue", id);
         return true;
     }
@@ -333,12 +333,8 @@ bool AlarmControlPlane::clear(const std::string &code)
             error = "unknown job: " + id;
             return false;
         }
-        if (job->state() != lcs::job::State::Queued && job->state() != lcs::job::State::Validated)
-        {
-            error = "job not startable in current state";
+        if (!job->start(error))
             return false;
-        }
-        job->start();
         audit_.record("jobs", "start", id);
         return true;
     }
@@ -351,12 +347,8 @@ bool AlarmControlPlane::clear(const std::string &code)
             error = "unknown job: " + id;
             return false;
         }
-        if (job->state() != lcs::job::State::Running)
-        {
-            error = "job not running";
+        if (!job->complete(error))
             return false;
-        }
-        job->complete();
         audit_.record("jobs", "complete", id);
         return true;
     }
