@@ -302,6 +302,7 @@ int main(int argc, char **argv)
                 ok = planes.jobs().addExposure(id, {exposureId, x, y, energy, focus}, error);
             }
             else if (action == "validate") ok = planes.jobs().validate(id, error);
+            else if (action == "queue") ok = planes.jobs().queue(id, error);
             else if (action == "start") ok = planes.jobs().start(id, error);
             else if (action == "complete") ok = planes.jobs().complete(id, error);
             else if (action == "cancel") ok = planes.jobs().cancel(id, error);
